@@ -99,21 +99,23 @@ public class YcProductPluginRealData {
                             Integer sbp = (Integer) hashMap.get("bloodSBP");
                             Integer dbp = (Integer) hashMap.get("bloodDBP");
 
-                            Integer hrv = (Integer) hashMap.get("hrv");
-                            if(hrv!=0x0F){
-                                HashMap hrvMap = new HashMap();
-                                hrvMap.put(
-                                    YcProductPluginFlutterType.NativeEventType.deviceRealHRV,
-                                    hrv
-                            );
+                            if(hashMap.get("hrv") != null) {
+                                Integer hrv = (Integer) hashMap.get("hrv");
+                                if (hrv != 0x0F) {
+                                    HashMap hrvMap = new HashMap();
+                                    hrvMap.put(
+                                            YcProductPluginFlutterType.NativeEventType.deviceRealHRV,
+                                            hrv
+                                    );
 
-                            handler.post(new Runnable() {
-                                @Override
-                                public void run() {
-                                    eventSink.success(hrvMap);
+                                    handler.post(new Runnable() {
+                                        @Override
+                                        public void run() {
+                                            eventSink.success(hrvMap);
+                                        }
+                                    });
+                                    return;
                                 }
-                            });
-                            return;
                             }
 
                             HashMap bpInfo = new HashMap();
