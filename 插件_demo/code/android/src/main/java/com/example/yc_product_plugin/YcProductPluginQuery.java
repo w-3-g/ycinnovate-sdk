@@ -603,6 +603,8 @@ public class YcProductPluginQuery {
         /// 是否支持设备本地运动上传
         deviceFeature.put("isSupportLocalSportDataUpload", YCBTClient.isSupportFunction(Constants.FunctionConstant.IS_HAS_LOCAL_SPORT_DATA));
 
+        /// 是否支持零星小睡
+        deviceFeature.put("isSupportFewSleep", YCBTClient.isSupportFunction(Constants.FunctionConstant.IS_HAS_Sporadic_Naps));
 
         HashMap map = new HashMap();
         map.put("code", YcProductPluginFlutterType.PluginState.succeed);

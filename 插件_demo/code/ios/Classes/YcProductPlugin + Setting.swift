@@ -905,4 +905,136 @@ extension YcProductPlugin {
             )
         }
     }
+
+    /// 查询闹钟
+    /// - Parameters:
+    ///   - arguments: <#arguments description#>
+    ///   - result: <#result description#>
+    public func settingGetAllAlarm(_ arguments: Any?, result: @escaping FlutterResult) {
+        
+         YCProduct.queryDeviceAlarmInfo { state, response in
+
+            if state == .succeed,
+                let datas = response as? [YCDeviceAlarmInfo] {
+                var array = []
+                
+                for item in datas {
+                    var repeatValue = 0
+                    for week in item.repeat {
+                        print("\(week.rawValue)")
+                        repeatValue = repeatValue + Int(week.rawValue)
+                    }
+                    
+                    let dicionary = ["alarmHour":item.hour,"alarmType":item.alarmType.rawValue,"alarmMin":item.minute,"alarmRepeat":UInt8(repeatValue),"alarmDelayTime":item.snoozeTime]
+                    array.append(dicionary)
+                }
+              result(["code": self.convertFlutterState(state),"data": array])
+ 
+                } else {
+                    result(["code": self.convertFlutterState(state),"data": []])
+                }
+        }
+    }
+
+    /// 添加闹钟
+    /// - Parameters:
+    ///   - arguments: <#arguments description#>
+    ///   - result: <#result description#>
+    public func settingAddAlarm(_ arguments: Any?, result: @escaping FlutterResult) {
+        
+        guard let list = arguments as? [Any],
+              list.count >= 5,
+        let typeRawValue = list[0] as? Int,
+        let type = YCDeviceAlarmType(rawValue: UInt8(typeRawValue)),
+        
+        let startHour = list[1] as? Int,
+        let startMinute = list[2] as? Int,
+        let weekRepeat = list[3] as? String,
+        let delayTime = list[4] as? Int,
+        
+                let repeatValue = UInt8(weekRepeat, radix: 2)
+        else {
+            result(["code": PluginState.failed,
+                    "data": ""]
+            )
+            return
+        }
+//        let week = Int(weekRepeat) ?? 0
+//        
+//        let repeatValue: UInt8 = UInt8(week & 0xFF)
+        
+        var values = Set<YCDeviceWeekRepeat>()
+        
+        for index in 0 ..< 8 {
+            
+            let bitValue: UInt8 = 1 << index
+            
+            if repeatValue & bitValue > 0,
+            let item = YCDeviceWeekRepeat(rawValue: bitValue) {
+                
+                values.insert(item)
+            }
+        }
+
+        YCProduct.addDeviceAlarm(alarmType: type, hour: UInt8(startHour), minute: UInt8(startMinute), repeat: values, snoozeTime: UInt8(delayTime)) { state, response in
+             result(["code": self.convertFlutterState(state),
+                    "data": ""])
+        }
+    }
+
+    /// 修改闹钟
+    /// - Parameters:
+    ///   - arguments: <#arguments description#>
+    ///   - result: <#result description#>
+    public func settingModfiyAlarm(_ arguments: Any?, result: @escaping FlutterResult) {
+        
+        guard let list = arguments as? [Any],
+              list.count >= 7,
+        let typeRawValue = list[2] as? Int,
+        let type = YCDeviceAlarmType(rawValue: UInt8(typeRawValue)),
+        
+        let oldHour = list[0] as? Int,
+        let oldMinute = list[1] as? Int,
+        
+        let newHour = list[3] as? Int,
+        let newMinute = list[4] as? Int,
+        let weekRepeat =  list[5] as? String,
+        let delayTime = list[6] as? Int,
+              let repeatValue = UInt8(weekRepeat, radix: 2)
+        else {
+            result(["code": PluginState.failed,
+                    "data": ""]
+            )
+            return
+        }
+        
+//        let week = Int(weekRepeat) ?? 0
+//        
+//        let repeatValue: UInt8 = UInt8(week & 0xFF)
+//        guard let repeatValue = UInt8(weekRepeat, radix: 2) else { }
+        
+//        if let repeatValue = Int(weekRepeat, radix: 2) {
+//            print("二进制 \(weekRepeat) 转换成十进制是: \(repeatValue)")
+//        } else {
+//            print("转换失败")
+//        }
+        
+        var values = Set<YCDeviceWeekRepeat>()
+        
+        for index in 0 ..< 8 {
+            
+            let bitValue: UInt8 = 1 << index
+            
+            if repeatValue & bitValue > 0,
+            let item = YCDeviceWeekRepeat(rawValue: bitValue) {
+                
+                values.insert(item)
+            }
+        }
+        
+         YCProduct.modifyDeviceAlarm(oldHour: UInt8(oldHour), oldMinute: UInt8(oldMinute), hour: UInt8(newHour), minute: UInt8(newMinute), alarmType: type, repeat: values, snoozeTime: UInt8(delayTime)) { state, response in
+             result(["code": self.convertFlutterState(state),
+                    "data": ""])
+        }
+    }
 }

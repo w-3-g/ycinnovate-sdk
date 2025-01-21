@@ -704,6 +704,13 @@ typedef SWIFT_ENUM(uint8_t, YCDeviceBatterystate, open) {
   YCDeviceBatterystateFull = 3,
 };
 
+/// 4G 手表绑定状态
+typedef SWIFT_ENUM(uint8_t, YCDeviceBind4GState, open) {
+  YCDeviceBind4GStateBinding = 0,
+  YCDeviceBind4GStateSuccess = 1,
+  YCDeviceBind4GStateFail = 2,
+};
+
 /// 血糖/血脂单位
 typedef SWIFT_ENUM(uint8_t, YCDeviceBloodGlucoseType, open) {
   YCDeviceBloodGlucoseTypeMillimolePerLiter = 0,
@@ -926,6 +933,8 @@ typedef SWIFT_ENUM(uint8_t, YCDeviceControlType, open) {
   YCDeviceControlTypeInvasiveMeasurementState = 0x13,
   YCDeviceControlTypeAlipayActivationState = 0x14,
   YCDeviceControlTypeDynamicCodeState = 0x15,
+  YCDeviceControlTypeSedentaryReminders = 0x16,
+  YCDeviceControlTypeReportWarningEvent = 0x17,
 };
 
 
@@ -1097,6 +1106,12 @@ typedef SWIFT_ENUM(uint8_t, YCDeviceFaceTimePosition, open) {
 typedef SWIFT_ENUM(uint8_t, YCDeviceGender, open) {
   YCDeviceGenderMale = 0,
   YCDeviceGenderFemale = 1,
+};
+
+/// 健康数据类型
+typedef SWIFT_ENUM(uint8_t, YCDeviceHealthDataType, open) {
+  YCDeviceHealthDataTypeHeartRate = 0,
+  YCDeviceHealthDataTypeBloodOxygen = 1,
 };
 
 
@@ -1458,6 +1473,20 @@ SWIFT_CLASS("_TtC12YCProductSDK19YCDeviceVersionInfo")
 @property (nonatomic, readonly) uint8_t subVersion;
 - (nonnull instancetype)init OBJC_DESIGNATED_INITIALIZER;
 @end
+
+/// 上报的警告事件
+typedef SWIFT_ENUM(uint8_t, YCDeviceWarningEvent, open) {
+  YCDeviceWarningEventLowBattery = 0,
+  YCDeviceWarningEventAlwayHighHeartRate = 1,
+  YCDeviceWarningEventAlwayLowHeartRate = 2,
+  YCDeviceWarningEventAlwaySportHighHeartRate = 3,
+  YCDeviceWarningEventAlwaySportLowHeartRate = 4,
+  YCDeviceWarningEventAlwayLowBloodOxygen = 5,
+  YCDeviceWarningEventAlwayHighTemperature = 6,
+  YCDeviceWarningEventWearReminder = 7,
+  YCDeviceWarningEventElectronicFence = 8,
+  YCDeviceWarningEventSportTargetFinish = 9,
+};
 
 /// 3.5.2.9 左右手佩戴设置
 typedef SWIFT_ENUM(uint8_t, YCDeviceWearingPositionType, open) {
@@ -2001,6 +2030,7 @@ typedef SWIFT_ENUM(NSInteger, YCHealthDataSleepType, open) {
   YCHealthDataSleepTypeLightSleep = 0xF2,
   YCHealthDataSleepTypeRem = 0xF3,
   YCHealthDataSleepTypeAwake = 0xF4,
+  YCHealthDataSleepTypeFewSleep = 0xF5,
 };
 
 enum YCHealthDataSportModeStartMethod : uint8_t;
@@ -2142,6 +2172,7 @@ SWIFT_CLASS("_TtC12YCProductSDK30YCJLDeviceWatchFaceVersionInfo")
 typedef SWIFT_ENUM(uint8_t, YCLocationInformationType, open) {
   YCLocationInformationTypeLongitudeAndLatitude = 0,
   YCLocationInformationTypeDetailedAddress = 1,
+  YCLocationInformationTypeElectronicFence = 2,
 };
 
 /// 健康数据回写类型
@@ -2241,6 +2272,17 @@ SWIFT_CLASS_PROPERTY(@property (nonatomic, class, copy) NSArray<NSNumber *> * _N
 + (void)updateJLDeviceResourceWithFilePath:(NSString * _Nonnull)filePath dialCache:(NSArray<NSString *> * _Nonnull)dialCache completion:(void (^ _Nullable)(enum JLDeviceUpdateState, float))completion;
 @end
 
+enum YCProductLogLevel : NSInteger;
+
+@interface YCProduct (SWIFT_EXTENSION(YCProductSDK))
+/// 设置SDK的日志等级开关(默认都是关闭)
+/// \param printLevel 控制台打印日志等级
+///
+/// \param saveLevel 保存日志等级
+///
++ (void)setLogLevel:(enum YCProductLogLevel)printLevel saveLevel:(enum YCProductLogLevel)saveLevel;
+@end
+
 
 
 @interface YCProduct (SWIFT_EXTENSION(YCProductSDK))
@@ -2256,22 +2298,12 @@ SWIFT_CLASS_PROPERTY(@property (nonatomic, class, copy) NSArray<NSNumber *> * _N
 + (void)setIntelligentFunctions:(CBPeripheral * _Nullable)peripheral isEnable:(BOOL)isEnable functionType:(enum YCIntelligentFunctionType)functionType completion:(void (^ _Nullable)(enum YCProductState, id _Nullable))completion;
 @end
 
-enum YCProductLogLevel : NSInteger;
-
-@interface YCProduct (SWIFT_EXTENSION(YCProductSDK))
-/// 设置SDK的日志等级开关(默认都是关闭)
-/// \param printLevel 控制台打印日志等级
-///
-/// \param saveLevel 保存日志等级
-///
-+ (void)setLogLevel:(enum YCProductLogLevel)printLevel saveLevel:(enum YCProductLogLevel)saveLevel;
-@end
-
 
 @interface YCProduct (SWIFT_EXTENSION(YCProductSDK))
 /// 检测戒指设备的硬件状态
 + (void)checkRingDeviceHardwareState:(CBPeripheral * _Nullable)peripheral completion:(void (^ _Nullable)(enum YCProductState, id _Nullable))completion;
 @end
+
 
 @class UIImage;
 @class YCWatchFaceDataBmpInfo;
@@ -2299,6 +2331,22 @@ enum YCProductLogLevel : NSInteger;
 /// 表盘文件
 + (NSData * _Nonnull)generateCustomDialData:(NSData * _Nonnull)dialData backgroundImage:(UIImage * _Nullable)backgroundImage thumbnail:(UIImage * _Nullable)thumbnail timePosition:(CGPoint)timePosition redColor:(uint8_t)redColor greenColor:(uint8_t)greenColor blueColor:(uint8_t)blueColor isFlipColor:(BOOL)isFlipColor SWIFT_WARN_UNUSED_RESULT;
 + (YCWatchFaceDataBmpInfo * _Nonnull)queryDeviceBmpInfo:(NSData * _Nonnull)dialData SWIFT_WARN_UNUSED_RESULT;
+@end
+
+
+@interface YCProduct (SWIFT_EXTENSION(YCProductSDK))
+/// 开始情绪测量
+/// \param peripheral 连接设备
+///
+/// \param completion 是否开启成功
+///
++ (void)startSentimentMeasurement:(CBPeripheral * _Nullable)peripheral completion:(void (^ _Nullable)(enum YCProductState, id _Nullable))completion;
+/// 关闭情绪测量
+/// \param peripheral 连接设备
+///
+/// \param completion 是否关闭成功
+///
++ (void)stopSentimentMeasurement:(CBPeripheral * _Nullable)peripheral completion:(void (^ _Nullable)(enum YCProductState, id _Nullable))completion;
 @end
 
 enum YCQueryHealthDataType : uint8_t;
@@ -2341,7 +2389,6 @@ enum YCQueryHealthDataType : uint8_t;
 ///
 + (void)bootLogoTask:(CBPeripheral * _Nullable)peripheral isEnable:(BOOL)isEnable completion:(void (^ _Nullable)(enum YCProductState, id _Nullable))completion;
 @end
-
 
 
 @interface YCProduct (SWIFT_EXTENSION(YCProductSDK))
@@ -2467,35 +2514,24 @@ enum YCQueryHealthDataType : uint8_t;
 + (void)deleteCustomDeviceData:(CBPeripheral * _Nullable)peripheral dataType:(enum YCCustomDeviceDataType)dataType completion:(void (^ _Nullable)(enum YCProductState, id _Nullable))completion;
 @end
 
-enum YCWeatherPeriodType : uint8_t;
-enum YCWeatherCodeType : uint8_t;
-enum YCWeatherMoonType : uint8_t;
 
 @interface YCProduct (SWIFT_EXTENSION(YCProductSDK))
-/// 发送天气
-/// \param peripheral 连接外设
+/// 是否强制固件升级
 ///
-/// \param whichDay 今天还是明天的天气
+/// returns:
+/// true 强制升级
++ (BOOL)isJLDeviceForceOTA SWIFT_WARN_UNUSED_RESULT;
+/// 是否强制升级资源
 ///
-/// \param lowestTemperature 最低温度 摄氏度
+/// returns:
+/// true 强制升级
++ (BOOL)isJLDeviceForceResourceUpgrade SWIFT_WARN_UNUSED_RESULT;
+/// 杰理设备升级文件
+/// \param filePath 升级文件路径
 ///
-/// \param highestTemperature 最高温度 摄氏度
+/// \param completion state 升级状态, progress：进度 0 ~ 1.0, didSend: 已发送字节数
 ///
-/// \param realTimeTemperature 当前天气温度 摄氏度
-///
-/// \param weatherType 天气类型
-///
-/// \param windDirection 风向
-///
-/// \param windPower 风力
-///
-/// \param location 城市
-///
-/// \param moonType 月相
-///
-/// \param completion 发送结果
-///
-+ (void)sendWeatherData:(CBPeripheral * _Nullable)peripheral whichDay:(enum YCWeatherPeriodType)whichDay lowestTemperature:(int8_t)lowestTemperature highestTemperature:(int8_t)highestTemperature realTimeTemperature:(int8_t)realTimeTemperature weatherType:(enum YCWeatherCodeType)weatherType windDirection:(NSString * _Nonnull)windDirection windPower:(NSString * _Nonnull)windPower location:(NSString * _Nonnull)location moonType:(enum YCWeatherMoonType)moonType completion:(void (^ _Nullable)(enum YCProductState, id _Nullable))completion;
++ (void)jlDeviceUpgradeFirmware:(CBPeripheral * _Nonnull)device filePath:(NSString * _Nonnull)filePath completion:(void (^ _Nullable)(enum JLDeviceUpdateState, float, float))completion;
 @end
 
 
@@ -2522,26 +2558,6 @@ enum YCWeatherMoonType : uint8_t;
 /// \param completion 结果
 ///
 + (void)sendAddressBook:(CBPeripheral * _Nullable)peripheral phone:(NSString * _Nonnull)phone name:(NSString * _Nonnull)name completion:(void (^ _Nullable)(enum YCProductState, id _Nullable))completion;
-@end
-
-
-@interface YCProduct (SWIFT_EXTENSION(YCProductSDK))
-/// 是否强制固件升级
-///
-/// returns:
-/// true 强制升级
-+ (BOOL)isJLDeviceForceOTA SWIFT_WARN_UNUSED_RESULT;
-/// 是否强制升级资源
-///
-/// returns:
-/// true 强制升级
-+ (BOOL)isJLDeviceForceResourceUpgrade SWIFT_WARN_UNUSED_RESULT;
-/// 杰理设备升级文件
-/// \param filePath 升级文件路径
-///
-/// \param completion state 升级状态, progress：进度 0 ~ 1.0, didSend: 已发送字节数
-///
-+ (void)jlDeviceUpgradeFirmware:(CBPeripheral * _Nonnull)device filePath:(NSString * _Nonnull)filePath completion:(void (^ _Nullable)(enum JLDeviceUpdateState, float, float))completion;
 @end
 
 
@@ -2602,6 +2618,91 @@ enum YCWeatherMoonType : uint8_t;
 - (void)centralManagerDidUpdateState:(CBCentralManager * _Nonnull)central;
 @end
 
+enum YCWeatherPeriodType : uint8_t;
+enum YCWeatherCodeType : uint8_t;
+enum YCWeatherMoonType : uint8_t;
+
+@interface YCProduct (SWIFT_EXTENSION(YCProductSDK))
+/// 发送天气
+/// \param peripheral 连接外设
+///
+/// \param whichDay 今天还是明天的天气
+///
+/// \param lowestTemperature 最低温度 摄氏度
+///
+/// \param highestTemperature 最高温度 摄氏度
+///
+/// \param realTimeTemperature 当前天气温度 摄氏度
+///
+/// \param weatherType 天气类型
+///
+/// \param windDirection 风向
+///
+/// \param windPower 风力
+///
+/// \param location 城市
+///
+/// \param moonType 月相
+///
+/// \param completion 发送结果
+///
++ (void)sendWeatherData:(CBPeripheral * _Nullable)peripheral whichDay:(enum YCWeatherPeriodType)whichDay lowestTemperature:(int8_t)lowestTemperature highestTemperature:(int8_t)highestTemperature realTimeTemperature:(int8_t)realTimeTemperature weatherType:(enum YCWeatherCodeType)weatherType windDirection:(NSString * _Nonnull)windDirection windPower:(NSString * _Nonnull)windPower location:(NSString * _Nonnull)location moonType:(enum YCWeatherMoonType)moonType completion:(void (^ _Nullable)(enum YCProductState, id _Nullable))completion;
+/// 3.5.4.58 APP 下发 4G 手表绑定状态
+/// \param peripheral 已连接设备
+///
+/// \param deviceBindState 设备绑定状态
+///
+/// \param completion 结果
+///
++ (void)queryDeviceBind4GState:(CBPeripheral * _Nullable)peripheral deviceBindState:(enum YCDeviceBind4GState)deviceBindState completion:(void (^ _Nullable)(enum YCProductState, id _Nullable))completion;
+/// 3.5.4.59 APP 下发域名信息
+/// \param peripheral 已连接设备
+///
+/// \param domainInfo 域名信息
+///
+/// \param completion 结果
+///
++ (void)setDeviceDomainInfo:(CBPeripheral * _Nullable)peripheral domainInfo:(NSString * _Nonnull)domainInfo completion:(void (^ _Nullable)(enum YCProductState, id _Nullable))completion;
+/// 3.5.4.60 心率、血氧预警背景线下发
+/// \param peripheral 已连接设备
+///
+/// \param deviceBindState 设备绑定状态
+///
+/// \param backgroundData 下发数据
+///
+/// \param completion 结果
+///
++ (void)setHealthWarningBackground:(CBPeripheral * _Nullable)peripheral deviceHealthDataType:(enum YCDeviceHealthDataType)deviceHealthDataType backgroundData:(NSData * _Nonnull)backgroundData completion:(void (^ _Nullable)(enum YCProductState, id _Nullable))completion;
+@end
+
+@class NSError;
+
+@interface YCProduct (SWIFT_EXTENSION(YCProductSDK))
+/// 通过UUID来获取设备
+/// \param uuidString <#uuidString description#>
+///
+///
+/// returns:
+/// <#description#>
++ (CBPeripheral * _Nullable)getDeviceByUUID:(NSString * _Nonnull)uuidString SWIFT_WARN_UNUSED_RESULT;
+/// 连接设备
+/// \param peripheral <#peripheral description#>
+///
++ (void)connectDevice:(CBPeripheral * _Nonnull)peripheral completion:(void (^ _Nullable)(enum YCProductState, NSError * _Nullable))completion;
+/// 断开连接
+/// \param peripheral <#peripheral description#>
+///
++ (void)disconnectDevice:(CBPeripheral * _Nullable)peripheral completion:(void (^ _Nullable)(enum YCProductState, NSError * _Nullable))completion;
+/// 开始扫描设备
+/// \param delayTime 延时停止，默认3秒
+///
+/// \param completion 返回结果
+///
++ (void)scanningDeviceWithDelayTime:(NSTimeInterval)delayTime completion:(void (^ _Nullable)(NSArray<CBPeripheral *> * _Nonnull, NSError * _Nullable))completion;
+/// 停止扫描(SDK会自动调用)
++ (void)stopSearchDevice;
+@end
+
 
 @interface YCProduct (SWIFT_EXTENSION(YCProductSDK))
 /// 查询本地历史采集数据的基本信息
@@ -2649,34 +2750,6 @@ enum YCWeatherMoonType : uint8_t;
 + (void)deleteCollectData:(CBPeripheral * _Nullable)peripheral dataType:(enum YCCollectDataType)dataType timeStamp:(uint32_t)timeStamp completion:(void (^ _Nullable)(enum YCProductState, id _Nullable))completion;
 @end
 
-@class NSError;
-
-@interface YCProduct (SWIFT_EXTENSION(YCProductSDK))
-/// 通过UUID来获取设备
-/// \param uuidString <#uuidString description#>
-///
-///
-/// returns:
-/// <#description#>
-+ (CBPeripheral * _Nullable)getDeviceByUUID:(NSString * _Nonnull)uuidString SWIFT_WARN_UNUSED_RESULT;
-/// 连接设备
-/// \param peripheral <#peripheral description#>
-///
-+ (void)connectDevice:(CBPeripheral * _Nonnull)peripheral completion:(void (^ _Nullable)(enum YCProductState, NSError * _Nullable))completion;
-/// 断开连接
-/// \param peripheral <#peripheral description#>
-///
-+ (void)disconnectDevice:(CBPeripheral * _Nullable)peripheral completion:(void (^ _Nullable)(enum YCProductState, NSError * _Nullable))completion;
-/// 开始扫描设备
-/// \param delayTime 延时停止，默认3秒
-///
-/// \param completion 返回结果
-///
-+ (void)scanningDeviceWithDelayTime:(NSTimeInterval)delayTime completion:(void (^ _Nullable)(NSArray<CBPeripheral *> * _Nonnull, NSError * _Nullable))completion;
-/// 停止扫描(SDK会自动调用)
-+ (void)stopSearchDevice;
-@end
-
 
 @interface YCProduct (SWIFT_EXTENSION(YCProductSDK))
 /// 下载UI文件
@@ -2717,41 +2790,6 @@ enum YCWeatherMoonType : uint8_t;
 + (void)recoverJLCustomWatchFace:(NSString * _Nonnull)watchName completion:(void (^ _Nullable)(BOOL))completion;
 /// 恢复资源
 + (void)recoveryResource;
-@end
-
-@class CBCharacteristic;
-@class CBService;
-
-@interface YCProduct (SWIFT_EXTENSION(YCProductSDK)) <CBPeripheralDelegate>
-/// 接收到外设的数据
-/// \param peripheral <#peripheral description#>
-///
-/// \param characteristic <#characteristic description#>
-///
-/// \param error <#error description#>
-///
-- (void)peripheral:(CBPeripheral * _Nonnull)peripheral didUpdateValueForCharacteristic:(CBCharacteristic * _Nonnull)characteristic error:(NSError * _Nullable)error;
-/// \param peripheral <#peripheral description#>
-///
-/// \param characteristic <#characteristic description#>
-///
-/// \param error <#error description#>
-///
-- (void)peripheral:(CBPeripheral * _Nonnull)peripheral didUpdateNotificationStateForCharacteristic:(CBCharacteristic * _Nonnull)characteristic error:(NSError * _Nullable)error;
-/// 发现外设特征下的服务
-/// \param peripheral <#peripheral description#>
-///
-/// \param service <#service description#>
-///
-/// \param error <#error description#>
-///
-- (void)peripheral:(CBPeripheral * _Nonnull)peripheral didDiscoverCharacteristicsForService:(CBService * _Nonnull)service error:(NSError * _Nullable)error;
-/// 发现外设服务
-/// \param peripheral <#peripheral description#>
-///
-/// \param error <#error description#>
-///
-- (void)peripheral:(CBPeripheral * _Nonnull)peripheral didDiscoverServices:(NSError * _Nullable)error;
 @end
 
 
@@ -2796,6 +2834,45 @@ enum YCWeatherMoonType : uint8_t;
 + (void)deleteWatchFace:(CBPeripheral * _Nullable)peripheral dialID:(uint32_t)dialID completion:(void (^ _Nullable)(enum YCProductState, id _Nullable))completion;
 @end
 
+@class CBCharacteristic;
+@class CBService;
+
+@interface YCProduct (SWIFT_EXTENSION(YCProductSDK)) <CBPeripheralDelegate>
+/// 接收到外设的数据
+/// \param peripheral <#peripheral description#>
+///
+/// \param characteristic <#characteristic description#>
+///
+/// \param error <#error description#>
+///
+- (void)peripheral:(CBPeripheral * _Nonnull)peripheral didUpdateValueForCharacteristic:(CBCharacteristic * _Nonnull)characteristic error:(NSError * _Nullable)error;
+/// \param peripheral <#peripheral description#>
+///
+/// \param characteristic <#characteristic description#>
+///
+/// \param error <#error description#>
+///
+- (void)peripheral:(CBPeripheral * _Nonnull)peripheral didUpdateNotificationStateForCharacteristic:(CBCharacteristic * _Nonnull)characteristic error:(NSError * _Nullable)error;
+/// 发现外设特征下的服务
+/// \param peripheral <#peripheral description#>
+///
+/// \param service <#service description#>
+///
+/// \param error <#error description#>
+///
+- (void)peripheral:(CBPeripheral * _Nonnull)peripheral didDiscoverCharacteristicsForService:(CBService * _Nonnull)service error:(NSError * _Nullable)error;
+/// 发现外设服务
+/// \param peripheral <#peripheral description#>
+///
+/// \param error <#error description#>
+///
+- (void)peripheral:(CBPeripheral * _Nonnull)peripheral didDiscoverServices:(NSError * _Nullable)error;
+/// 刷新功能列表
+/// \param peripheral <#peripheral description#>
+///
+- (void)refreshDeviceFunction:(CBPeripheral * _Nullable)peripheral completion:(void (^ _Nullable)(enum YCProductState, NSError * _Nullable))completion;
+@end
+
 
 @interface YCProduct (SWIFT_EXTENSION(YCProductSDK))
 /// 查询设备联系人信息
@@ -2837,7 +2914,44 @@ SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly) NSInteger jlContacts
 + (void)openJLDialFileSystem:(void (^ _Nullable)(BOOL))completion;
 @end
 
+
+@interface YCProduct (SWIFT_EXTENSION(YCProductSDK))
+/// 状态的key
+SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, copy) NSString * _Nonnull connecteStateKey;)
++ (NSString * _Nonnull)connecteStateKey SWIFT_WARN_UNUSED_RESULT;
+/// 连接设备的key
+SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, copy) NSString * _Nonnull connectDeviceKey;)
++ (NSString * _Nonnull)connectDeviceKey SWIFT_WARN_UNUSED_RESULT;
+/// 连接状态的ObjcKey(补充OC的过渡参数)
+SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, copy) NSString * _Nonnull connecteStateKeyObjc;)
++ (NSString * _Nonnull)connecteStateKeyObjc SWIFT_WARN_UNUSED_RESULT;
+/// 心电电极状态
+SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, copy) NSString * _Nonnull ecgElectrodesStateKey;)
++ (NSString * _Nonnull)ecgElectrodesStateKey SWIFT_WARN_UNUSED_RESULT;
+/// 光电传感器状态
+SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, copy) NSString * _Nonnull photoelectricSensorStateKey;)
++ (NSString * _Nonnull)photoelectricSensorStateKey SWIFT_WARN_UNUSED_RESULT;
+/// 杰理表盘切换通知
+SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly) NSNotificationName _Nonnull jlDeviceWachFaceChangeNotification;)
++ (NSNotificationName _Nonnull)jlDeviceWachFaceChangeNotification SWIFT_WARN_UNUSED_RESULT;
+/// 杰理表盘切换有key
+SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, copy) NSString * _Nonnull jlDeviceWatcFaceChangeKey;)
++ (NSString * _Nonnull)jlDeviceWatcFaceChangeKey SWIFT_WARN_UNUSED_RESULT;
+/// 设备状态变化的通知
+SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly) NSNotificationName _Nonnull deviceStateNotification;)
++ (NSNotificationName _Nonnull)deviceStateNotification SWIFT_WARN_UNUSED_RESULT;
+/// 接收实时数据的通知
+SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly) NSNotificationName _Nonnull receivedRealTimeNotification;)
++ (NSNotificationName _Nonnull)receivedRealTimeNotification SWIFT_WARN_UNUSED_RESULT;
+/// 设备控制通知
+SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly) NSNotificationName _Nonnull deviceControlNotification;)
++ (NSNotificationName _Nonnull)deviceControlNotification SWIFT_WARN_UNUSED_RESULT;
+/// 取消操作
++ (void)cancel;
+@end
+
 @class NSSet;
+enum YCSettingHealthType : uint8_t;
 
 @interface YCProduct (SWIFT_EXTENSION(YCProductSDK))
 /// 查询闹钟
@@ -2961,42 +3075,67 @@ SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly) NSInteger jlContacts
 + (void)deleteDeviceSchedule:(CBPeripheral * _Nullable)peripheral scheduleIndex:(uint8_t)scheduleIndex eventIndex:(uint8_t)eventIndex eventType:(enum YCDevcieScheduleEventType)eventType completion:(void (^ _Nullable)(enum YCProductState, id _Nullable))completion;
 /// 查询日程
 + (void)queryDeviceScheduleInfo:(CBPeripheral * _Nullable)peripheral completion:(void (^ _Nullable)(enum YCProductState, id _Nullable))completion;
-@end
-
-
-@interface YCProduct (SWIFT_EXTENSION(YCProductSDK))
-/// 状态的key
-SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, copy) NSString * _Nonnull connecteStateKey;)
-+ (NSString * _Nonnull)connecteStateKey SWIFT_WARN_UNUSED_RESULT;
-/// 连接设备的key
-SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, copy) NSString * _Nonnull connectDeviceKey;)
-+ (NSString * _Nonnull)connectDeviceKey SWIFT_WARN_UNUSED_RESULT;
-/// 连接状态的ObjcKey(补充OC的过渡参数)
-SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, copy) NSString * _Nonnull connecteStateKeyObjc;)
-+ (NSString * _Nonnull)connecteStateKeyObjc SWIFT_WARN_UNUSED_RESULT;
-/// 心电电极状态
-SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, copy) NSString * _Nonnull ecgElectrodesStateKey;)
-+ (NSString * _Nonnull)ecgElectrodesStateKey SWIFT_WARN_UNUSED_RESULT;
-/// 光电传感器状态
-SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, copy) NSString * _Nonnull photoelectricSensorStateKey;)
-+ (NSString * _Nonnull)photoelectricSensorStateKey SWIFT_WARN_UNUSED_RESULT;
-/// 杰理表盘切换通知
-SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly) NSNotificationName _Nonnull jlDeviceWachFaceChangeNotification;)
-+ (NSNotificationName _Nonnull)jlDeviceWachFaceChangeNotification SWIFT_WARN_UNUSED_RESULT;
-/// 杰理表盘切换有key
-SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly, copy) NSString * _Nonnull jlDeviceWatcFaceChangeKey;)
-+ (NSString * _Nonnull)jlDeviceWatcFaceChangeKey SWIFT_WARN_UNUSED_RESULT;
-/// 设备状态变化的通知
-SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly) NSNotificationName _Nonnull deviceStateNotification;)
-+ (NSNotificationName _Nonnull)deviceStateNotification SWIFT_WARN_UNUSED_RESULT;
-/// 接收实时数据的通知
-SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly) NSNotificationName _Nonnull receivedRealTimeNotification;)
-+ (NSNotificationName _Nonnull)receivedRealTimeNotification SWIFT_WARN_UNUSED_RESULT;
-/// 设备控制通知
-SWIFT_CLASS_PROPERTY(@property (nonatomic, class, readonly) NSNotificationName _Nonnull deviceControlNotification;)
-+ (NSNotificationName _Nonnull)deviceControlNotification SWIFT_WARN_UNUSED_RESULT;
-/// 取消操作
-+ (void)cancel;
+/// 自动测量设置
+/// \param peripheral 外设
+///
+/// \param isEnable 测量开关
+///
+/// \param startHour 开始时间：时
+///
+/// \param startMinute 开始时间：分
+///
+/// \param endHour 结束时间：时
+///
+/// \param endMinute 结束时间：分
+///
+/// \param completion <#completion description#>
+///
++ (void)setDeviceHRVAutomaticMeasurement:(CBPeripheral * _Nullable)peripheral isEnable:(BOOL)isEnable startHour:(uint8_t)startHour startMinute:(uint8_t)startMinute endHour:(uint8_t)endHour endMinute:(uint8_t)endMinute completion:(void (^ _Nullable)(enum YCProductState, id _Nullable))completion;
+/// 运动心率报警设置
+/// \param peripheral 外设
+///
+/// \param isEnable 报警开关
+///
+/// \param highValue 最高心率报警阈值 100 – 240
+///
+/// \param lowValue 最低心率报警阈值 30 - 60
+///
+/// \param highMinute 高心率报警持续时间 1-100 分钟，默认 10
+///
+/// \param lowMinute 低心率报警持续时间 1-100 分钟，默认 10
+///
+/// \param completion <#completion description#>
+///
++ (void)setDeviceSportHeartRateWaring:(CBPeripheral * _Nullable)peripheral isEnable:(BOOL)isEnable highValue:(uint8_t)highValue lowValue:(uint8_t)lowValue highMinute:(uint8_t)highMinute lowMinute:(uint8_t)lowMinute completion:(void (^ _Nullable)(enum YCProductState, id _Nullable))completion;
+/// 设置紧急联系人
+/// \param peripheral 外设
+///
+/// \param contactNumber 紧急联系人个数
+///
+/// \param phone 手机号
+///
+/// \param completion <#completion description#>
+///
++ (void)setEmergencyContact:(CBPeripheral * _Nullable)peripheral contactNumber:(uint8_t)contactNumber phone:(NSString * _Nullable)phone completion:(void (^ _Nullable)(enum YCProductState, id _Nullable))completion;
+/// 3.5.2.74 设置测量功能展示开关（Command ID = 0x01,Key=0x49）
+/// \param peripheral 连接设备
+///
+/// \param isEnable 是否使能
+///
+/// \param healthType 健康类型
+///
+/// \param completion <#completion description#>
+///
++ (void)setHealthAuxiliary:(CBPeripheral * _Nullable)peripheral isEnable:(BOOL)isEnable healthType:(enum YCSettingHealthType)healthType completion:(void (^ _Nullable)(enum YCProductState, id _Nullable))completion;
+/// 3.5.2.74 改置蓝牙改备名修改指令（Command ID = 0x01, Key=0x50）
+/// 说明：该功能用于部分项目蓝牙名修改限制，先发修改指今，再发设备蓝牙修改指今。该指令的限制操作由固件来处理，AP端不需固件是否支持，都要下发本指令及设备蓝牙修改指令。
+/// \param peripheral 连接设备
+///
+/// \param antiLostType 防丢类型
+///
+/// \param completion 设置结果
+///
++ (void)setDeviceBluetooth:(CBPeripheral * _Nullable)peripheral completion:(void (^ _Nullable)(enum YCProductState, id _Nullable))completion;
 @end
 
 
@@ -3560,6 +3699,12 @@ enum YCWarningInformationType : uint8_t;
 /// \param completion <#completion description#>
 ///
 + (void)sendPhoneUUIDToDevice:(CBPeripheral * _Nullable)peripheral content:(NSString * _Nonnull)content completion:(void (^ _Nullable)(enum YCProductState, id _Nullable))completion;
+/// APP通知手表/戒指退出睡眠
+/// \param peripheral 连接设备
+///
+/// \param completion <#completion description#>
+///
++ (void)sendDeviceQuiteSleep:(CBPeripheral * _Nullable)peripheral completion:(void (^ _Nullable)(enum YCProductState, id _Nullable))completion;
 @end
 
 enum YCWeekDay : uint8_t;
@@ -3587,6 +3732,7 @@ enum YCTemperatureType : uint8_t;
 /// \param completion <#completion description#>
 ///
 + (void)setDeviceTime:(CBPeripheral * _Nullable)peripheral year:(uint16_t)year month:(uint8_t)month day:(uint8_t)day hour:(uint8_t)hour minute:(uint8_t)minute second:(uint8_t)second weekDay:(enum YCWeekDay)weekDay completion:(void (^ _Nullable)(enum YCProductState, id _Nullable))completion;
++ (void)setUTCDeviceSyncPhoneTime:(CBPeripheral * _Nullable)peripheral completion:(void (^ _Nullable)(enum YCProductState, id _Nullable))completion;
 /// 设置手环与手机相同公历时间(注意：只支持公历)
 + (void)setDeviceSyncPhoneTime:(CBPeripheral * _Nullable)peripheral completion:(void (^ _Nullable)(enum YCProductState, id _Nullable))completion;
 /// 当前系统是12小时制
@@ -3760,9 +3906,13 @@ enum YCTemperatureType : uint8_t;
 ///
 /// \param minHeartRate 心率告警下限 30 ~ 60
 ///
+/// \param highMinute 高心率报警持续时间  30 - 60 1-100 分钟，默认 10
+///
+/// \param lowMinute 低心率报警持续时间 1-100 分钟，默认 10
+///
 /// \param completion 设置结果
 ///
-+ (void)setDeviceHeartRateAlarm:(CBPeripheral * _Nullable)peripheral isEnable:(BOOL)isEnable maxHeartRate:(uint8_t)maxHeartRate minHeartRate:(uint8_t)minHeartRate completion:(void (^ _Nullable)(enum YCProductState, id _Nullable))completion;
++ (void)setDeviceHeartRateAlarm:(CBPeripheral * _Nullable)peripheral isEnable:(BOOL)isEnable maxHeartRate:(uint8_t)maxHeartRate minHeartRate:(uint8_t)minHeartRate highMinute:(uint8_t)highMinute lowMinute:(uint8_t)lowMinute completion:(void (^ _Nullable)(enum YCProductState, id _Nullable))completion;
 /// 健康监测
 /// \param peripheral 连接设备
 ///
@@ -4111,9 +4261,11 @@ enum YCTemperatureType : uint8_t;
 ///
 /// \param minimum 最低血氧值
 ///
+/// \param lowMinute 血氧低预警持续时间 1-90 分钟，默认 10 分钟
+///
 /// \param completion 结果
 ///
-+ (void)setDeviceBloodOxygenAlarm:(CBPeripheral * _Nullable)peripheral isEnable:(BOOL)isEnable minimum:(uint8_t)minimum completion:(void (^ _Nullable)(enum YCProductState, id _Nullable))completion;
++ (void)setDeviceBloodOxygenAlarm:(CBPeripheral * _Nullable)peripheral isEnable:(BOOL)isEnable minimum:(uint8_t)minimum lowMinute:(uint8_t)lowMinute completion:(void (^ _Nullable)(enum YCProductState, id _Nullable))completion;
 /// 设置马达需要时长
 /// \param peripheral 连接设备
 ///
@@ -4408,6 +4560,16 @@ SWIFT_CLASS("_TtC12YCProductSDK29YCProductFunctionSupportItems")
 @property (nonatomic, readonly) BOOL isSupportStartPressureMeasurement;
 /// 自定义表盘
 @property (nonatomic, readonly) BOOL isSupportCustomWatchface;
+/// 零星小睡
+@property (nonatomic, readonly) BOOL isSupportFewSleep;
+/// App控制手表展示测量功能(健康辅助功能)
+@property (nonatomic, readonly) BOOL isSupportAppShowAuxiliary;
+/// 非精准血糖
+@property (nonatomic, readonly) BOOL isSupportAuxiliaryWithBloodGlucose;
+/// 非精准尿酸
+@property (nonatomic, readonly) BOOL isSupportAuxiliaryWithUricAcid;
+/// 非精准血脂
+@property (nonatomic, readonly) BOOL isSupportAuxiliaryWithBloodFat;
 /// 精准血压测量
 @property (nonatomic, readonly) BOOL isSupportAccurateBloodPressureMeasurement;
 /// SOS开关
@@ -4929,6 +5091,13 @@ typedef SWIFT_ENUM(uint8_t, YCSettingGoalType, open) {
   YCSettingGoalTypeSleep = 3,
   YCSettingGoalTypeSportTime = 4,
   YCSettingGoalTypeEffectiveSteps = 5,
+};
+
+/// 3.5.2.3 目标设置类型
+typedef SWIFT_ENUM(uint8_t, YCSettingHealthType, open) {
+  YCSettingHealthTypeBloodGlucose = 0,
+  YCSettingHealthTypeUricAcid = 1,
+  YCSettingHealthTypeBloodFat = 2,
 };
 
 /// 3.5.2.30 温度模式设置

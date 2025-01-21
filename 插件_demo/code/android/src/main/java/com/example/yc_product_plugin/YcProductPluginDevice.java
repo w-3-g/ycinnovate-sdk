@@ -24,10 +24,13 @@ import com.yucheng.ycbtsdk.Constants;
 import com.yucheng.ycbtsdk.YCBTClient;
 import com.yucheng.ycbtsdk.bean.ScanDeviceBean;
 import com.yucheng.ycbtsdk.response.BleConnectResponse;
+import com.yucheng.ycbtsdk.response.BleScanListResponse;
 import com.yucheng.ycbtsdk.response.BleScanResponse;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
@@ -40,6 +43,8 @@ public class YcProductPluginDevice {
 
     static ArrayList<Map<String, Object>> list = new ArrayList<Map<String, Object>>();
 
+    static ArrayList<Map<String, Object>> deviceList = new ArrayList<Map<String, Object>>();
+
     /**
      * 连接设备
      *
@@ -48,7 +53,7 @@ public class YcProductPluginDevice {
      */
     public static void connectDevice(Object arguments, @NonNull MethodChannel.Result result) {
 
-        Log.d("MARK-", "发起设备连接 Android connectDevice : " );
+        Log.d("MARK-", "发起设备连接 Android connectDevice : ");
         isNeedReplay = true;
         String macAddress = (String) arguments;
         YCBTClient.connectBle(macAddress, new BleConnectResponse() {
@@ -97,7 +102,7 @@ public class YcProductPluginDevice {
      *
      * @param result
      */
-    public static void scanDevice(Context context,Object arguments, @NonNull MethodChannel.Result result) {
+    public static void scanDevice(Context context, Object arguments, @NonNull MethodChannel.Result result) {
 
 
         if (!hasPermission(context)) {
@@ -106,57 +111,112 @@ public class YcProductPluginDevice {
         YCBTClient.stopScanBle();
         int time = (int) arguments; // 这里是秒
 
-        YCBTClient.startScanBle(new BleScanResponse() {
+       // deviceList.clear();
+
+//        YCBTClient.startScanBle(new BleScanResponse() {
+//            @Override
+//            public void onScanResponse(int i, ScanDeviceBean scanDeviceBean) {
+//                Log.d("LHY", "获取设备: onScanResponse");
+//                if (scanDeviceBean != null) {
+//
+//                    Log.d("LHY", "获取设备: " + scanDeviceBean.getDeviceName() + ", " +
+//                            scanDeviceBean.getDeviceMac() + "," + scanDeviceBean.getDeviceRssi());
+//
+//                    Map<String, Object> deviceInfo =
+//                            new HashMap<String, Object>();
+//                    if(TextUtils.isEmpty(scanDeviceBean.getDeviceName())){
+//                        String name = SharedPrefesHelper.getSharedPreferences(context,"flutter").getString(scanDeviceBean.getDeviceMac(),"");
+//                        deviceInfo.put("name", name);
+//                    }else{
+//                        deviceInfo.put("name", scanDeviceBean.getDeviceName());
+//                        SharedPrefesHelper.getSharedPreferences(context,"flutter").edit().putString(scanDeviceBean.getDeviceMac(),scanDeviceBean.getDeviceName());
+//                    }
+//
+//                    deviceInfo.put("macAddress", scanDeviceBean.getDeviceMac());
+//                    deviceInfo.put("deviceIdentifier", scanDeviceBean.getDeviceMac());
+//                    deviceInfo.put("rssiValue", scanDeviceBean.getDeviceRssi());
+//
+//                    deviceInfo.put("deviceColor", scanDeviceBean.ringColor);
+//                    deviceInfo.put("deviceIndex", scanDeviceBean.ringNumber);
+//                    deviceInfo.put("imageIndex", scanDeviceBean.imageId);
+//
+//                    boolean isHasDevice = false;
+//                     for (int j = 0; j < list.size(); j++) {
+//                         if (scanDeviceBean.getDeviceMac().equals(list.get(j).get("macAddress"))) {
+////                             isHasDevice = true;
+////                             break;
+//                             list.remove(j);
+//                             j--;
+//                         }
+//                     }
+//                //    if (!isHasDevice) {
+//                        list.add(deviceInfo);
+//                  //  }
+//
+//                } else {
+//                    Log.d("LHY", "获取设备: null");
+//                }
+//            }
+//        }, time);
+
+        int productId = 0x7810;
+
+        YCBTClient.startScanBle(new BleScanListResponse() {
+//            @Override
+//            public void onScanResponse(int code, ScanDeviceBean scanDeviceBean) {
+//                //   parseScanResult(code,scanDeviceBean);
+//                if (scanDeviceBean != null) {
+//                    Log.d("LHY", "获取设备onScanResponse: " + scanDeviceBean.getDeviceName() + ", " +
+//                            scanDeviceBean.getDeviceMac() + "," + scanDeviceBean.getDeviceRssi());
+//                } else {
+//                    Log.d("LHY", "获取设备onScanResponse: null");
+//                }
+//            }
+
             @Override
-            public void onScanResponse(int i, ScanDeviceBean scanDeviceBean) {
-                Log.d("LHY", "获取设备: onScanResponse");
-                if (scanDeviceBean != null) {
+            public void onScanListResponse(int i, List<ScanDeviceBean> deviceBeanList) {
+                if(deviceBeanList!=null) {
+                    Log.d("LHY", "获取设备onScanListResponse: " + deviceBeanList.size());
+//                deviceList.addAll(deviceBeanList);
+//                Collections.sort(deviceList);
 
-                    Log.d("LHY", "获取设备: " + scanDeviceBean.getDeviceName() + ", " +
-                            scanDeviceBean.getDeviceMac() + "," + scanDeviceBean.getDeviceRssi());
+                    if (deviceBeanList.size() > 0) {
+                        for (int j = 0; j < deviceBeanList.size(); j++) {
+                            Log.d("LHY", "获取设备: " + deviceBeanList.get(j).getDeviceName() + ", " +
+                                    deviceBeanList.get(j).getDeviceMac() + "," + deviceBeanList.get(j).getDeviceRssi());
 
-                    Map<String, Object> deviceInfo =
-                            new HashMap<String, Object>();
-                    if(TextUtils.isEmpty(scanDeviceBean.getDeviceName())){
-                        String name = SharedPrefesHelper.getSharedPreferences(context,"flutter").getString(scanDeviceBean.getDeviceMac(),"");
-                        deviceInfo.put("name", name);
-                    }else{
-                        deviceInfo.put("name", scanDeviceBean.getDeviceName());
-                        SharedPrefesHelper.getSharedPreferences(context,"flutter").edit().putString(scanDeviceBean.getDeviceMac(),scanDeviceBean.getDeviceName());
+                            Map<String, Object> deviceInfo =
+                                    new HashMap<String, Object>();
+                            if (TextUtils.isEmpty(deviceBeanList.get(j).getDeviceName())) {
+                                String name = SharedPrefesHelper.getSharedPreferences(context, "flutter").getString(deviceBeanList.get(j).getDeviceMac(), "");
+                                deviceInfo.put("name", name);
+                            } else {
+                                deviceInfo.put("name", deviceBeanList.get(j).getDeviceName());
+                                SharedPrefesHelper.getSharedPreferences(context, "flutter").edit().putString(deviceBeanList.get(j).getDeviceMac(), deviceBeanList.get(j).getDeviceName());
+                            }
+
+                            deviceInfo.put("macAddress", deviceBeanList.get(j).getDeviceMac());
+                            deviceInfo.put("deviceIdentifier", deviceBeanList.get(j).getDeviceMac());
+                            deviceInfo.put("rssiValue", deviceBeanList.get(j).getDeviceRssi());
+
+                        deviceInfo.put("deviceColor", deviceBeanList.get(j).ringColor);
+                        deviceInfo.put("deviceIndex", deviceBeanList.get(j).ringNumber);
+                        deviceInfo.put("imageIndex", deviceBeanList.get(j).imageId);
+
+                            deviceList.add(deviceInfo);
+                        }
                     }
-
-                    deviceInfo.put("macAddress", scanDeviceBean.getDeviceMac());
-                    deviceInfo.put("deviceIdentifier", scanDeviceBean.getDeviceMac());
-                    deviceInfo.put("rssiValue", scanDeviceBean.getDeviceRssi());
-
-                    deviceInfo.put("deviceColor", scanDeviceBean.ringColor);
-                    deviceInfo.put("deviceIndex", scanDeviceBean.ringNumber);
-                    deviceInfo.put("imageIndex", scanDeviceBean.imageId);
-
-                    boolean isHasDevice = false;
-                     for (int j = 0; j < list.size(); j++) {
-                         if (scanDeviceBean.getDeviceMac().equals(list.get(j).get("macAddress"))) {
-                             isHasDevice = true;
-                             break;
-                         }
-                     }
-                    if (!isHasDevice) {
-                        list.add(deviceInfo);
-                    }
-
-                } else {
-                    Log.d("LHY", "获取设备: null");
                 }
             }
-        }, time);
+        }, time,productId);
 
         // 定时任务
         new Handler().postDelayed(new Runnable() {
-            @Override
-            public void run() {
-                result.success(list);
-            }
-        }, time * 1000);
+                    @Override
+                    public void run() {
+                        result.success(deviceList);
+                    }
+                }, time * 1000);
     }
 
 
@@ -238,7 +298,7 @@ public class YcProductPluginDevice {
             state = YcProductPluginFlutterType.BluetoothState.connectFailed;
         } else if (getState == Constants.BLEState.Disconnect) {
             state = YcProductPluginFlutterType.BluetoothState.disconnected;
-        } else if (getState != Constants.BLEState.NotOpen) {
+        } else if (getState == Constants.BLEState.NotOpen) {
             state = YcProductPluginFlutterType.BluetoothState.off;
         } else {
             state = YcProductPluginFlutterType.BluetoothState.on;

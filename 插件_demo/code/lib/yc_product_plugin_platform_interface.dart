@@ -582,4 +582,29 @@ abstract class YcProductPluginPlatform extends PlatformInterface {
     throw UnimplementedError(
         'getLogFilePath has not been implemented.');
   }
+
+  Future<PluginResponse?> shareLogFile() {
+    throw UnimplementedError(
+        'shareLogFile has not been implemented.');
+  }
+
+  Future<PluginResponse?> settingGetAllAlarm() {
+    throw UnimplementedError(
+        'getLogFilePath has not been implemented.');
+  }
+
+  Future<PluginResponse?> settingAddAlarm(int type, int startHour, int startMin, String weekRepeat, int delayTime) {
+    throw UnimplementedError(
+        'getLogFilePath has not been implemented.');
+  }
+
+  Future<PluginResponse?> settingModfiyAlarm(int startHour,int startMin,int newType,int newStartHour,int newStartMin,String newWeekRepeat,int newDelayTime) {
+    throw UnimplementedError(
+        'getLogFilePath has not been implemented.');
+  }
+
+  Future<PluginResponse?> updateCallAlerts(bool isAlerts) {
+    throw UnimplementedError(
+        'isAlerts has not been implemented.');
+  }
 }

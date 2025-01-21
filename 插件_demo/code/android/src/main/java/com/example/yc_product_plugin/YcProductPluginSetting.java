@@ -1,6 +1,7 @@
 package com.example.yc_product_plugin;
 
 import android.os.Build;
+import android.util.Log;
 
 import androidx.annotation.NonNull;
 
@@ -725,4 +726,171 @@ public class YcProductPluginSetting {
             }
         });
     }
+
+    /// 查询闹钟
+    public static void settingGetAllAlarm(Object arguments, @NonNull MethodChannel.Result result) {
+
+        YCBTClient.settingGetAllAlarm(new BleDataResponse() {
+            @Override
+            public void onDataResponse(int i, float v, HashMap hashMap) {
+//                if (i == 0 && hashMap != null) {
+//                    HashMap item = new HashMap();
+//                    int alarmHour = (int)hashMap.get("alarmHour");
+//                    int alarmMin = (int) hashMap.get("alarmMin");
+//                    int alarmDelayTime = (int) hashMap.get("alarmDelayTime");
+//                    int alarmType = (int) hashMap.get("alarmType");
+//                    int alarmRepeat = (int) hashMap.get("alarmRepeat");
+//
+//                    item.put("alarmHour", alarmHour);
+//                    item.put("alarmMin", alarmMin);
+//
+//                    map.put("data", item);
+//                } else {
+//                    map.put("data", "");
+//                }
+
+//                if (hashMap != null) {
+//                   ArrayList data= (ArrayList) hashMap.get("data");
+//                    map.put("data", data);
+//                    HashMap item = new HashMap();
+//                    int index = (int)hashMap.get("themeCurrentIndex");
+//                    int count = (int) hashMap.get("themeTotal");
+//                    item.put("index", index);
+//                    item.put("count", count);
+//
+//                    map.put("data", item);
+//                } else {
+//                    map.put("data", "");
+//                }
+                ArrayList datas = new ArrayList();
+
+                if (0 == i && hashMap != null) {
+
+                    try {
+
+                        ArrayList list = (ArrayList) hashMap.get("data");
+
+                        for (int index = 0; index < list.size(); index++) {
+
+                            HashMap obj = (HashMap) list.get(index);
+
+                            int alarmHour = (int) obj.get("alarmHour");
+                            int alarmType = (int) obj.get("alarmType");
+                            int alarmMin = (int) obj.get("alarmMin");
+                            int alarmRepeat = (int) obj.get("alarmRepeat");
+                            int alarmDelayTime = (int) obj.get("alarmDelayTime");
+
+                            HashMap info = new HashMap();
+                            info.put("alarmHour", alarmHour);
+                            info.put("alarmType", alarmType);
+                            info.put("alarmMin", alarmMin);
+                            info.put("alarmRepeat", alarmRepeat);
+                            info.put("alarmDelayTime", alarmDelayTime);
+
+                            datas.add(info);
+                        }
+
+                    } catch (Exception e) {
+
+                        // 返回空值, 什么都不处理
+                    }
+                }
+
+                HashMap map = new HashMap();
+                map.put("code", 0);
+                map.put("data", datas);
+                result.success(map);
+
+            }
+        });
+    }
+
+    /// 添加闹钟
+    public static void settingAddAlarm(Object arguments, @NonNull MethodChannel.Result result) {
+        ArrayList args = (ArrayList) arguments;
+
+        if (args.size() < 5) {
+            HashMap map = new HashMap();
+            map.put("code", YcProductPluginFlutterType.PluginState.failed);
+            map.put("data", "");
+            result.success(map);
+            return;
+        }
+
+        int type = (int)args.get(0);
+        int startHour = (int) args.get(1);
+        int startMin = (int) args.get(2);
+        String weekRepeat = (String) args.get(3);
+        int decimal = Integer.parseInt(weekRepeat, 2);
+        int delayTime = (int) args.get(4);
+
+        YCBTClient.settingAddAlarm(type,startHour,startMin,decimal,delayTime,new BleDataResponse() {
+            @Override
+            public void onDataResponse(int i, float v, HashMap hashMap) {
+
+                int state = YcProductPlugin.convertPluginState(i);
+                HashMap map = new HashMap();
+                map.put("code", state);
+                map.put("data", "");
+                result.success(map);
+            }
+        });
+    }
+
+    /// 修改闹钟
+    public static void settingModfiyAlarm(Object arguments, @NonNull MethodChannel.Result result) {
+        ArrayList args = (ArrayList) arguments;
+
+        if (args.size() < 7) {
+            HashMap map = new HashMap();
+            map.put("code", YcProductPluginFlutterType.PluginState.failed);
+            map.put("data", "");
+            result.success(map);
+            return;
+        }
+
+        int startHour = (int) args.get(0);
+        int startMin = (int) args.get(1);
+        int newType = (int) args.get(2);
+        int newStartHour = (int) args.get(3);
+        int newStartMin = (int) args.get(4);
+        String newWeekRepeat = (String) args.get(5);
+        int decimal = Integer.parseInt(newWeekRepeat, 2);
+        int newDelayTime = (int) args.get(6);
+
+        YCBTClient.settingModfiyAlarm(startHour,startMin,newType,newStartHour,newStartMin,decimal,newDelayTime,new BleDataResponse() {
+            @Override
+            public void onDataResponse(int i, float v, HashMap hashMap) {
+
+                int code=0;
+                if (i==3) {
+                    code=YcProductPluginFlutterType.PluginState.succeed;
+                } else {
+                    code=YcProductPluginFlutterType.PluginState.failed;
+
+                }
+                HashMap map = new HashMap();
+                map.put("code", code);
+                map.put("data", "");
+                result.success(map);
+            }
+        });
+    }
+
+    public static void updateCallAlerts(Object arguments, @NonNull MethodChannel.Result result) {
+        ArrayList args = (ArrayList) arguments;
+        if (args.size() < 1) {
+            HashMap map = new HashMap();
+            map.put("code", YcProductPluginFlutterType.PluginState.failed);
+            map.put("data", "");
+            result.success(map);
+            return;
+
+
+        }
+        boolean isAlerts = (boolean) args.get(0);
+        YCBTClient.updateCallAlerts(isAlerts);
+
+    }
+
 }

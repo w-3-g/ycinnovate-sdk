@@ -1,5 +1,4 @@
-import 'dart:ffi';
-import 'dart:math';
+
 
 import 'yc_product_plugin_platform_interface.dart';
 import 'package:flutter/foundation.dart';
@@ -735,5 +734,28 @@ extension WatchFace on YcProductPlugin {
     return YcProductPluginPlatform.instance.clearSDKLog();
   }
 
+  Future<PluginResponse?> shareLogFile() {
+    return YcProductPluginPlatform.instance.shareLogFile();
+  }
+
+  ///查询闹钟
+  Future<PluginResponse?> settingGetAllAlarm() {
+    return YcProductPluginPlatform.instance.settingGetAllAlarm();
+  }
+
+  ///添加闹钟
+  Future<PluginResponse?> settingAddAlarm(int type, int startHour, int startMin, String weekRepeat, int delayTime) {
+    return YcProductPluginPlatform.instance.settingAddAlarm(type,startHour,startMin,weekRepeat,delayTime);
+  }
+
+  ///修改闹钟
+  Future<PluginResponse?> settingModfiyAlarm(int startHour, int startMin,int newType,int newStartHour, int newStartMin,String newWeekRepeat, int newDelayTime) {
+    return YcProductPluginPlatform.instance.settingModfiyAlarm(startHour,startMin,newType,newStartHour,newStartMin,newWeekRepeat,newDelayTime);
+  }
+
+  ///来电提醒
+  Future<PluginResponse?> updateCallAlerts(bool isAlerts) {
+    return YcProductPluginPlatform.instance.updateCallAlerts(isAlerts);
+  }
 
 }

@@ -229,6 +229,16 @@ extension YcProductPlugin {
             
         case "restoreFactorySettings":
             restoreFactorySettings(call.arguments, result: result)
+
+        case "settingGetAllAlarm":
+            settingGetAllAlarm(call.arguments,result:result)
+
+        case "settingAddAlarm":
+            settingAddAlarm(call.arguments,result:result)
+
+        case "settingModfiyAlarm":
+            settingModfiyAlarm(call.arguments,result:result)        
+
             
         case "setDeviceWristBrightScreen":
             setDeviceWristBrightScreen(call.arguments, result: result)

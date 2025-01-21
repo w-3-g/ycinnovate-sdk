@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:yc_product_plugin/yc_product_plugin.dart';
 
 class GetLogPage extends StatefulWidget {
@@ -39,20 +40,23 @@ class _GetLogPageState extends State<GetLogPage> {
                   children: [
                     TextButton(
                       onPressed: () async {
+                        // PluginResponse? response = await YcProductPlugin()
+                        //     .getLogFilePath(LoggerType.appSdkLog);
+                        // debugPrint(
+                        //     "获取的文件路径:${response?.statusCode} - ${response?.data}");
+                        // if (response != null &&
+                        //     response.statusCode == PluginState.succeed) {
+                        //   if (response?.data == null) {
+                        //     filePath = "没有数据";
+                        //   } else {
+                        //     setState(() {
+                        //       filePath = response.data;
+                        //     });
+                        //   }
+                        // }
+                        await _requestPermission(Permission.manageExternalStorage);
                         PluginResponse? response = await YcProductPlugin()
-                            .getLogFilePath(LoggerType.appSdkLog);
-                        debugPrint(
-                            "获取的文件路径:${response?.statusCode} - ${response?.data}");
-                        if (response != null &&
-                            response.statusCode == PluginState.succeed) {
-                          if (response?.data == null) {
-                            filePath = "没有数据";
-                          } else {
-                            setState(() {
-                              filePath = response.data;
-                            });
-                          }
-                        }
+                            .shareLogFile();
                       },
                       child: Text("获取AppSdk的日志路径"),
                     ),
@@ -115,5 +119,17 @@ class _GetLogPageState extends State<GetLogPage> {
             ),
           ),
         ));
+  }
+
+  Future<bool> _requestPermission(Permission permission) async {
+    if (await permission.isGranted) {
+      return true;
+    } else {
+      var result = await permission.request();
+      if (result == PermissionStatus.granted) {
+        return true;
+      }
+    }
+    return false;
   }
 }

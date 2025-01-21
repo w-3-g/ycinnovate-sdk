@@ -1,7 +1,7 @@
 // 插件中需要到的类的定义
 
 import 'dart:core';
-import 'dart:ffi';
+
 
 /// OTA回调
 /// code -  状态码 DeviceUpdateState
@@ -2158,6 +2158,31 @@ class DeviceContactInfo {
   @override
   String toString() {
     return "name: $name, phone: $phone";
+  }
+}
+
+class AlarmClockInfo {
+  int alarmHour = 0;
+  int alarmType = 0;
+  int alarmMin = 0;
+  int alarmRepeat = 0;
+  int alarmDelayTime = 0;
+
+
+  AlarmClockInfo.fromJson(Map map) {
+    if (map != null) {
+      alarmHour = map["alarmHour"];
+      alarmType = map["alarmType"];
+      alarmMin = map["alarmMin"];
+      alarmRepeat = map["alarmRepeat"];
+      alarmDelayTime = map["alarmDelayTime"];
+
+    }
+  }
+
+  @override
+  String toString() {
+    return "\nalarmHour: $alarmHour, \n";
   }
 }
 

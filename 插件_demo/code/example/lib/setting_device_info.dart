@@ -38,7 +38,10 @@ class _SettingDeviceWidgetState extends State<SettingDeviceWidget> {
     "Wrist bright screen",
     "Sleep reminder",
     "Drink water reminder",
-
+    "settingGetAllAlarm",
+    "settingAddAlarm",
+    "settingModfiyAlarm",
+    "call",
   ];
 
   @override
@@ -68,7 +71,7 @@ class _SettingDeviceWidgetState extends State<SettingDeviceWidget> {
                 itemBuilder: (BuildContext context, int index) {
                   return InkWell(
                     onTap: () {
-                      EasyLoading.show(status: "");
+                   //   EasyLoading.show(status: "");
                       setState(() {
                         _displayedText = "";
                       });
@@ -474,6 +477,69 @@ class _SettingDeviceWidgetState extends State<SettingDeviceWidget> {
                             } else {
                               EasyLoading.showError("Not support");
                             }
+
+                          });
+                        case 24: // 查询闹钟
+
+                          YcProductPlugin().settingGetAllAlarm().then((value) {
+
+                          //  if (value?.statusCode == PluginState.succeed) {
+                            //  EasyLoading.showSuccess("");
+                              final info = value?.data ;
+                              setState(() {
+                                _displayedText = info.toString();
+                              });
+                         //   } else {
+                          //    EasyLoading.showError("Not support");
+                         //   }
+
+                          });
+                        case 25: // 添加闹钟
+                          String weekRepeat = "10000111";
+                          YcProductPlugin().settingAddAlarm(0, 10, 30, weekRepeat, 10).then((value) {
+
+                        //    if (value?.statusCode == PluginState.succeed) {
+                         //     EasyLoading.showSuccess("");
+                              final info = value?.statusCode ;
+                              setState(() {
+                                _displayedText = info.toString();
+                              });
+                         //   } else {
+                         //     EasyLoading.showError("Not support");
+                         //   }
+
+                          });
+                        case 26: // 修改闹钟
+
+                          // String newWeekRepeat = "10000011";
+                          String newWeekRepeat = "11111111";
+
+                          YcProductPlugin().settingModfiyAlarm(8, 30, 0, 9, 30, newWeekRepeat, 10).then((value) {
+
+                           if (value?.statusCode == PluginState.succeed) {
+                         //     EasyLoading.showSuccess("");
+                              final info = value?.statusCode ;
+                              setState(() {
+                                _displayedText = info.toString();
+                              });
+                           } else {
+                             EasyLoading.showError("Not support");
+                           }
+
+                          });
+                        case 27: // 来电提醒
+
+                          YcProductPlugin().updateCallAlerts(true).then((value) {
+
+                            //   if (value?.statusCode == PluginState.succeed) {
+                            //     EasyLoading.showSuccess("");
+                            final info = value?.statusCode ;
+                            setState(() {
+                              _displayedText = info.toString();
+                            });
+                            //      } else {
+                            //       EasyLoading.showError("Not support");
+                            //      }
 
                           });
 

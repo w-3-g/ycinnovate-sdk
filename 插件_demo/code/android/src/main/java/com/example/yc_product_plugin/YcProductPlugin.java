@@ -472,6 +472,10 @@ public class YcProductPlugin implements FlutterPlugin, ActivityAware, MethodCall
         YcProductPluginLogger.getLogFilePath(context, arguments, result);
         break;
 
+      case "shareLogFile":
+        YcProductPluginLogger.shareLogFile(context,activityPluginBinding, arguments, result);
+        break;
+
       case "getJLDeviceLogFilePath":
         YcProductPluginLogger.getJLDeviceLogFilePath(context, arguments, result);
         break;
@@ -484,6 +488,19 @@ public class YcProductPlugin implements FlutterPlugin, ActivityAware, MethodCall
         YcProductPluginLogger.clearSDKLog(context, arguments, result);
         break;
 
+        //闹钟
+      case "settingGetAllAlarm":
+        YcProductPluginSetting.settingGetAllAlarm(arguments, result);
+        break;
+      case "settingAddAlarm":
+        YcProductPluginSetting.settingAddAlarm(arguments, result);
+        break;
+      case "settingModfiyAlarm":
+        YcProductPluginSetting.settingModfiyAlarm(arguments, result);
+        break;
+      case "updateCallAlerts":
+        YcProductPluginSetting.updateCallAlerts(arguments, result);
+        break;
       default:
         result.notImplemented();
 

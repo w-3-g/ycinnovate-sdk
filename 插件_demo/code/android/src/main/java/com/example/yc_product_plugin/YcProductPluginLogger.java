@@ -1,10 +1,24 @@
 package com.example.yc_product_plugin;
 
+import android.annotation.TargetApi;
+import android.app.PendingIntent;
+import android.content.ActivityNotFoundException;
+import android.content.ContentResolver;
+import android.content.ContentUris;
 import android.content.Context;
+import android.content.Intent;
+import android.database.Cursor;
+import android.net.Uri;
+import android.os.Build;
 import android.os.Environment;
+import android.provider.DocumentsContract;
+import android.provider.MediaStore;
+import android.text.TextUtils;
 import android.util.Log;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.FileProvider;
 
 import io.flutter.plugin.common.MethodChannel;
 
@@ -20,11 +34,19 @@ import com.yucheng.ycbtsdk.response.BleRealDataResponse;
 import com.yucheng.ycbtsdk.utils.ByteUtil;
 import com.yucheng.ycbtsdk.utils.LogToFileUtils;
 
+import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.FileReader;
 import java.io.FileWriter;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.OutputStreamWriter;
 import java.util.ArrayList;
 import java.util.HashMap;
+import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding;
 
 public class YcProductPluginLogger {
 
@@ -225,4 +247,157 @@ public class YcProductPluginLogger {
         result.success(map);
     }
 
+    public static void shareLogFile(Context context, ActivityPluginBinding activityPluginBinding,Object arguments, @NonNull MethodChannel.Result result) {
+        File logFile1 = LogToFileUtils.getLogFile("yclogs.txt");
+        if (!logFile1.getPath().isEmpty()) {
+            try {
+                if (!logFile1.exists()) {
+                    return;
+                }
+               // String packageName = context.getApplicationContext().getPackageName();
+
+          //   String log_path1 = logFile1.getAbsolutePath();
+                //  String log_path=getRealPathFromUri(context,uri);
+
+//                String log_path="";
+//
+//                if (Build.VERSION.SDK_INT > Build.VERSION_CODES.KITKAT) {//4.4以后
+//                    log_path = getFilePathFromUri(context,uri);
+//                } else {
+//                    log_path = getFilePathFromUri(context,uri);
+//                }
+
+                StringBuilder content = new StringBuilder();
+                ;
+
+                try (BufferedReader in = new BufferedReader(new InputStreamReader(new FileInputStream(logFile1),"UTF-8"))) {
+                    int data;
+                    while ((data = in.read()) != -1) {
+                        content.append((char) data);
+                    }
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+                String result1=content.toString();
+
+                File file2 = new File(Environment.getExternalStorageDirectory()+"/1.txt");
+                if(!file2.exists()){
+                    file2.createNewFile();
+                }
+                try (OutputStreamWriter writer = new OutputStreamWriter(new FileOutputStream(file2), "UTF-8")) {
+                    writer.write(result1);
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+
+               String log_path2 = file2.getAbsolutePath();
+                Uri uri1 = FileProvider.getUriForFile(context, context.getApplicationInfo().processName + ".fileProvider", file2);
+
+
+                String fileName = log_path2.substring(log_path2.lastIndexOf("/") + 1);
+                Intent intent = new Intent(Intent.ACTION_SEND);
+
+              //  context.grantUriPermission(context.getPackageName(), uri1, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+
+                intent.putExtra("subject", fileName);
+                intent.putExtra("body", "  ");
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                intent.putExtra(Intent.EXTRA_STREAM, uri1);
+                intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                intent.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+                intent.setType("text/plain");
+                if (activityPluginBinding.getActivity() != null) {
+                    activityPluginBinding.getActivity().startActivity(Intent.createChooser(intent, "share"));
+                }
+           //     PendingIntent pendingIntent = PendingIntent.getActivity(context, 0, intent, android.os.Build.VERSION.SDK_INT >= 31?PendingIntent.FLAG_IMMUTABLE:PendingIntent.FLAG_UPDATE_CURRENT);
+             //   pendingIntent.send();
+            } catch (ActivityNotFoundException e) {
+                Toast.makeText(context, "发送失败！", Toast.LENGTH_SHORT).show();
+                e.printStackTrace();
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
+    public static String getFilePathFromUri(Context context, Uri uri) {
+        if (null == uri) return null;
+        final String scheme = uri.getScheme();
+        String data = null;
+        if (scheme == null)
+            data = uri.getPath();
+        else if (ContentResolver.SCHEME_FILE.equals(scheme)) {
+            data = uri.getPath();
+        } else if (ContentResolver.SCHEME_CONTENT.equals(scheme)) {
+            Cursor cursor = context.getContentResolver().query(uri, new String[]{MediaStore.Images.ImageColumns
+                    .DATA}, null, null, null);
+            if (null != cursor) {
+                if (cursor.moveToFirst()) {
+                    int index = cursor.getColumnIndex(MediaStore.Files.FileColumns.DATA);
+                    if (index > -1) {
+                        data = cursor.getString(index);
+                    }
+                }
+                cursor.close();
+            }
+        }
+        return data;
+    }
+
+    public String getDataColumn(Context context, Uri uri, String selection, String[] selectionArgs) {
+        Cursor cursor = null;
+        final String column = "_data";
+        final String[] projection = {column};
+
+        try {
+            cursor = context.getContentResolver().query(uri, projection, selection, selectionArgs,
+                    null);
+            if (cursor != null && cursor.moveToFirst()) {
+                final int column_index = cursor.getColumnIndexOrThrow(column);
+                return cursor.getString(column_index);
+            }
+        } finally {
+            if (cursor != null)
+                cursor.close();
+        }
+        return null;
+    }
+
+    /**
+     * @param uri The Uri to check.
+     * @return Whether the Uri authority is ExternalStorageProvider.
+     */
+    public boolean isExternalStorageDocument(Uri uri) {
+        return "com.android.externalstorage.documents".equals(uri.getAuthority());
+    }
+
+    /**
+     * @param uri The Uri to check.
+     * @return Whether the Uri authority is DownloadsProvider.
+     */
+    public boolean isDownloadsDocument(Uri uri) {
+        return "com.android.providers.downloads.documents".equals(uri.getAuthority());
+    }
+
+    /**
+     * @param uri The Uri to check.
+     * @return Whether the Uri authority is MediaProvider.
+     */
+    public boolean isMediaDocument(Uri uri) {
+        return "com.android.providers.media.documents".equals(uri.getAuthority());
+    }
+
+    //获取文件的真实路径
+    public static String getRealPathFromURI(Context context,Uri contentUri) {
+        String res = null;
+        String[] proj = { MediaStore.Images.Media.DATA };
+        Cursor cursor = context.getContentResolver().query(contentUri, proj, null, null, null);
+        if(cursor.moveToFirst()){;
+            int column_index = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.DATA);
+            res = cursor.getString(column_index);
+        }
+        cursor.close();
+        return res;
+    }
 }
