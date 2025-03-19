@@ -198,12 +198,11 @@ class HomePage extends StatelessWidget {
                     );
 
                   case 6:
-                    // Navigator.push(
-                    //   context,
-                    //   MaterialPageRoute(
-                    //       builder: (context) => const EcgDataWidget()),
-                    // );
-                    EasyLoading.showToast( "该功能暂未开放");
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (context) => const EcgDataWidget()),
+                    );
 
                   case 7:
                     Navigator.push(

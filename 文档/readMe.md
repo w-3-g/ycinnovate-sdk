@@ -2336,7 +2336,20 @@ YcProductPlugin().onListening((event) {
   final bloodMap = event[NativeEventType.deviceRealBloodPressure];
   if (bloodMap != null) {
     debugPrint("实时血压: ${bloodMap.toString()}");
-  }    
+  }  
+    
+  if (event.keys.contains(NativeEventType.deviceRealECGAlgorithmHRV)) {
+      /// 一键测量hrv数据
+      debugPrint(" 实时HRV=>$event");
+  }
+
+  if (event.keys.contains(NativeEventType.deviceEndECG)) {
+      debugPrint("结束测量ECG=>$event"); // 收到数据表示结束ECG测量
+  }
+
+  if (event.keys.contains(NativeEventType.appECGPPGStatus)) {
+      debugPrint("电极佩戴状态=>$event"); // 0：电极佩戴正常 1：电极脱落
+  }
 });
 ```
 

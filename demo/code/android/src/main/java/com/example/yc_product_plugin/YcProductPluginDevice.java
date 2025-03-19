@@ -208,7 +208,7 @@ public class YcProductPluginDevice {
                     }
                 }
             }
-        }, time,productId);
+        }, time);
 
         // 定时任务
         new Handler().postDelayed(new Runnable() {

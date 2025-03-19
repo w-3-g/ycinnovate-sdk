@@ -155,7 +155,19 @@ public class YcProductPluginDeviceControl {
                                 }
 
                                 break;
+                            case Constants.DATATYPE.DeviceEndECG:
+                                Log.d("DeviceEndECG",hashMap.toString());
 
+                                    HashMap hashMap1 = new HashMap();
+                                    hashMap1.put(YcProductPluginFlutterType.NativeEventType.deviceEndECG, 0);
+
+                                    handler.post(new Runnable() {
+                                        @Override
+                                        public void run() {
+                                            eventSink.success(hashMap1);
+                                        }
+                                    });
+                                break;
 
                             default:
                                 break;

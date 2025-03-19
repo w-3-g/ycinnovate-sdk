@@ -39,6 +39,7 @@ class _EcgDataWidgetState extends State<EcgDataWidget> {
   List ecgDatas = [];
   Timer? _ecgTimer;
   int index = 0;
+  int currECGDataIndex = 0;
   String startEcgButtonText = "Start ECG";
 
   String heartValue = "--";
@@ -50,16 +51,18 @@ class _EcgDataWidgetState extends State<EcgDataWidget> {
 
   GlobalKey _globalKey = GlobalKey();
   String folderName = "3";
-  
+
+  double deviceWidth = 0;
+  double deviceHeight = 0;
+
+  bool ecgStatus = false; // 电极状态
 
   @override
   void initState() {
     super.initState();
 
-    
-
     //250HZ
-    int ms = (1.0 / 250.0 * 3) * 1000 ~/ 1;
+    int ms = (1.0 / 450.0) * 1000 ~/ 1;
 
     _ecgTimer ??= Timer.periodic(Duration(milliseconds: ms), (timer) {
       if (mounted) {
@@ -70,6 +73,8 @@ class _EcgDataWidgetState extends State<EcgDataWidget> {
         });
       }
     });
+
+    YcProductPlugin().setDeviceWearingPosition(DeviceWearingPositionType.left);
 
     YcProductPlugin().onListening((event) {
       final ecgData = event[NativeEventType.deviceRealECGFilteredData];
@@ -95,12 +100,64 @@ class _EcgDataWidgetState extends State<EcgDataWidget> {
           bloodPressureValue =
               "${bloodMap["systolicBloodPressure"]}/${bloodMap["diastolicBloodPressure"]}";
         });
-        final hrv = event[NativeEventType.deviceRealECGAlgorithmHRV];
-        debugPrint("实时HRV: ${hrv.toString()}");
+        // final hrv =
+        //     event[NativeEventType.deviceRealECGAlgorithmHRV];
+
+        // debugPrint("实时HRV: ${hrv.toString()}");
         // if (hrv != 0) {
-        //    debugPrint("实时HRV: ${hrv.toString()}");
+        //  debugPrint("实时HRV: ${hrv.toString()}");
         //    hrvValue = hrv.toString();
         // }
+      }
+
+      if (event.keys.contains(NativeEventType.deviceRealECGAlgorithmHRV)) {
+        /// 一键测量hrv数据
+        debugPrint(" 实时HRV=>$event");
+        setState(() {
+          hrvValue =
+              (event[NativeEventType.deviceRealECGAlgorithmHRV] ?? 0) == 0
+                  ? "--"
+                  : event[NativeEventType.deviceRealECGAlgorithmHRV].toString();
+        });
+
+        // debugPrint(" 一键测量HRV数据=>$value");
+      }
+
+      if (event.keys.contains(NativeEventType.deviceEndECG)) {
+        debugPrint("结束测量ECG=>$event"); //ECG的数据检测
+
+       setState(() {
+        _timer?.cancel();
+        _timer = null;
+        _imageTimer?.cancel();
+        _imageTimer = null;
+        _timerStarted = false;
+        ecgStatus = false;
+        _remainingSeconds = 60;
+
+        startEcgButtonText = "Start ECG";
+
+       });
+       
+        
+
+        // 返回上一页
+        // Navigator.pop(context, '');
+      }
+
+      if (event.keys.contains(NativeEventType.appECGPPGStatus)) {
+        debugPrint("电极佩戴状态=>$event"); //ECG的数据检测
+        setState(() {
+          // 检查 event[NativeEventType.appECGPPGStatus] 是否为 Null
+        Map<dynamic, dynamic>? value =
+            event[NativeEventType.appECGPPGStatus] as Map<dynamic, dynamic>?;
+        if (value != null) {
+          ecgStatus =
+              (num.parse(value["EcgStatus"].toString()) == 0
+                  ? true
+                  : false); //结束实时数据
+        }
+      });
       }
     });
   }
@@ -115,29 +172,40 @@ class _EcgDataWidgetState extends State<EcgDataWidget> {
     _timer?.cancel();
     _timer = null;
 
+    _imageTimer?.cancel();
+    _imageTimer = null;
+
     YcProductPlugin().stopECGMeasurement().then((value) {});
   }
 
   void _addPoint() {
     if (index < datas.length) {
-      ecgDatas.add(datas[index]);
+      currECGDataIndex++;
+      if (currECGDataIndex % 3 == 0 && index + 2 < datas.length) {
+        double ecgData =
+            (datas[index] + datas[index - 1] + datas[index - 2]) / 3;
+        ecgDatas.add(ecgData);
+        currECGDataIndex = 0;
+      }
       index++;
-      if (ecgDatas.length > 300) {
-        ecgDatas = ecgDatas.sublist(ecgDatas.length - 300);
-      } else {
-        index = 0;
+      if (ecgDatas.length > deviceWidth.toInt()) {
+        ecgDatas = ecgDatas.sublist(ecgDatas.length - deviceWidth.toInt());
       }
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    setState(() {
+      deviceWidth = MediaQuery.of(context).size.width;
+      deviceHeight = MediaQuery.of(context).size.height;
+    });
     return Scaffold(
       appBar: AppBar(
         title: const Text("ECG"),
       ),
       body: SingleChildScrollView(
-          child: Container(height: 600, child: getBody())),
+          child: Container(height: deviceHeight * 0.8, child: getBody())),
     );
   }
 
@@ -179,7 +247,8 @@ class _EcgDataWidgetState extends State<EcgDataWidget> {
           Expanded(
             flex: 1,
             child: SingleChildScrollView(
-                padding: const EdgeInsets.all(16.0),
+                padding: const EdgeInsets.all(30.0),
+                // padding: const EdgeInsets.symmetric(horizontal: 70.0, vertical: 16.0),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -249,11 +318,11 @@ class _EcgDataWidgetState extends State<EcgDataWidget> {
           Expanded(
             flex: 3,
             child: Container(
-                padding: EdgeInsets.all(8),
+                padding: EdgeInsets.zero,
                 child: RepaintBoundary(
                   key: _globalKey,
                   child: CustomPaint(
-                    size: Size(300, 300),
+                    size: Size(deviceWidth, deviceHeight * 0.8),
                     painter: ECGPainter(datas: ecgDatas),
                   ),
                 )),
@@ -262,6 +331,17 @@ class _EcgDataWidgetState extends State<EcgDataWidget> {
             flex: 1,
             child: Column(
               children: [
+                SizedBox(height: 15), // 添加上边距
+                Text(
+                _timerStarted ? "电极佩戴状态: ${ecgStatus ? "正常" : "脱落"}" : "",
+                  style: TextStyle(
+                    fontSize: 16.0,
+                    fontWeight: FontWeight.bold,
+                    color: ecgStatus ? Colors.green : Colors.red,
+                  ),
+                ),
+
+                SizedBox(height: 15), // 添加上边距
                 TextButton(
                   onPressed: () {
                     _timer?.cancel();
@@ -273,7 +353,6 @@ class _EcgDataWidgetState extends State<EcgDataWidget> {
                         // setState(() {
                         //   _displayedText = info.toString();
                         // });
-
                         _startTimer();
                       } else {
                         EasyLoading.showError("ECG failed");
@@ -293,7 +372,6 @@ class _EcgDataWidgetState extends State<EcgDataWidget> {
                     style: TextStyle(color: Colors.white),
                   ),
                 ),
-
                 //  getBody2(),
                 //Container( padding: EdgeInsets.all(8),child: ECGChart(datas: datas),),
               ],
@@ -336,6 +414,9 @@ class _EcgDataWidgetState extends State<EcgDataWidget> {
     //           MaterialPageRoute(builder: (context) => EcgResult(ecgDatas: ecgOriDatas,)),
     //         );
     //         return;
+    restore();
+
+
     final Random _random = Random();
     folderName = _random.nextInt(1000000000).toString();
 
@@ -352,8 +433,17 @@ class _EcgDataWidgetState extends State<EcgDataWidget> {
           startEcgButtonText = _remainingSeconds.toString();
         } else {
           _timer?.cancel();
+          _imageTimer?.cancel();
           _timer = null;
+          _timerStarted = false;
+          _remainingSeconds = 60;
+
+          // index = 0;
+          // currECGDataIndex = 0;
+
           startEcgButtonText = "Start ECG";
+
+
           // Navigator.pop(context, '');
 
           Navigator.push(
@@ -365,18 +455,43 @@ class _EcgDataWidgetState extends State<EcgDataWidget> {
                     )),
           );
 
+
           // 停止测量
           YcProductPlugin().stopECGMeasurement().then((value) {
-            YcProductPlugin().getECGResult().then((value) {
-              PluginResponse info = value as PluginResponse;
-              // print(info.data.toString());
-              // heartValue = info.data["heartRate"];
-              // bloodPressureValue = "${info.data["systolicBloodPressure"]}/${info.data["diastolicBloodPressure"]}";
-              // _displayedText = info.data.toString();
-            });
+            //YcProductPlugin().getECGResult().then((value) {
+            //PluginResponse info = value as PluginResponse;
+            // print(info.data.toString());
+            // heartValue = info.data["heartRate"];
+            // bloodPressureValue = "${info.data["systolicBloodPressure"]}/${info.data["diastolicBloodPressure"]}";
+            // _displayedText = info.data.toString();
+            //});
           });
         }
       });
+    });
+  }
+
+  void restore() {
+    setState(() {
+      heartValue = "--";
+      bloodPressureValue = "--/--";
+      hrvValue = "--";
+      ecgDatas = [];
+      datas = [];
+      ecgOriDatas = [];
+
+       _timer?.cancel();
+      _timer = null;
+      _imageTimer?.cancel();
+      _imageTimer = null;
+      _timerStarted = false;
+      ecgStatus = false;
+      _remainingSeconds = 60;
+
+      index = 0;
+      currECGDataIndex = 0;
+
+      startEcgButtonText = "Start ECG";
     });
   }
 
@@ -398,8 +513,8 @@ class _EcgDataWidgetState extends State<EcgDataWidget> {
         await newDir.create(recursive: true);
       }
 
-      final imagePath = File(
-          '${newDir.path}/${DateTime.now().millisecondsSinceEpoch}.png');
+      final imagePath =
+          File('${newDir.path}/${DateTime.now().millisecondsSinceEpoch}.png');
 
       await imagePath.writeAsBytes(pngBytes);
       print("存了一张:${imagePath.path}");
@@ -407,6 +522,4 @@ class _EcgDataWidgetState extends State<EcgDataWidget> {
       print(e);
     }
   }
-
-   
 }

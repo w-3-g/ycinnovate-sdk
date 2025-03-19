@@ -9,6 +9,12 @@
       <excludeFolder url="file://$MODULE_DIR$/插件_demo/code/example/.dart_tool" />
       <excludeFolder url="file://$MODULE_DIR$/插件_demo/code/example/.pub" />
       <excludeFolder url="file://$MODULE_DIR$/插件_demo/code/example/build" />
+      <excludeFolder url="file://$MODULE_DIR$/demo/code/.dart_tool" />
+      <excludeFolder url="file://$MODULE_DIR$/demo/code/.pub" />
+      <excludeFolder url="file://$MODULE_DIR$/demo/code/build" />
+      <excludeFolder url="file://$MODULE_DIR$/demo/code/example/.dart_tool" />
+      <excludeFolder url="file://$MODULE_DIR$/demo/code/example/.pub" />
+      <excludeFolder url="file://$MODULE_DIR$/demo/code/example/build" />
     </content>
     <orderEntry type="inheritedJdk" />
     <orderEntry type="sourceFolder" forTests="false" />

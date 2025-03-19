@@ -579,6 +579,9 @@ extension YcProductPlugin {
             /// 是否支持设备本地运动上传
             "isSupportLocalSportDataUpload": items.isSupportLocalSportDataUpload,
             
+            /// 是否支持零星小睡
+            "isSupportFewSleep": items.isSupportFewSleep,
+            
         ]
         
         result(["code": PluginState.succeed, "data": deviceFeature])

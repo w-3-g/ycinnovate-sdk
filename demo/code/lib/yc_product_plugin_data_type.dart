@@ -119,6 +119,10 @@ class NativeEventType {
 
   /// 实时HRV数据
   static const String  deviceRealECGAlgorithmHRV = "deviceRealECGAlgorithmHRV";
+
+  static final String deviceEndECG = "deviceEndECG";
+
+  static final String appECGPPGStatus = "appECGPPGStatus";
 }
 
 // ============     蓝牙相关 ================
@@ -1941,6 +1945,8 @@ class DeviceECGResult {
   double? hrvNorm;
   double? sympatheticActivityIndex;
   int? respiratoryRate;
+
+  DeviceECGResult();
 
   /// 转换值
   DeviceECGResult.fromMap(Map map) {

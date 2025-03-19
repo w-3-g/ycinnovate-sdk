@@ -24,7 +24,7 @@ A new Flutter project.
   # 一行写一个依赖
 
   s.dependency 'Flutter'
-  s.dependency 'iOSDFULibrary'
+  
 
 
   # 设备运行平台
@@ -34,6 +34,8 @@ A new Flutter project.
   # Frameworks要和你创建的目录相同名称
   # 如果这里分开写用逗号分开如 'Frameworks/a.framework', 'Frameworks.b.framework', ...
   s.vendored_frameworks = 'Frameworks/*.framework'
+
+  #s.dependency 'iOSDFULibrary'	
 
   # 不支持模拟器
   # Flutter.framework does not contain a i386 slice.

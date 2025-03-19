@@ -116,14 +116,21 @@ class ECGPainter extends CustomPainter {
     List list = datas;
     // print(datas.length);
     for (int x = 0; x < datas.length; x += 1) {
-      double y = 150 + (double.parse(list[x].toString()) * 10);
-      //debugPrint("value:${double.parse(list[x].toString())},x:$x,y:$y");
+      double y = 180 - (double.parse(list[x].toString()) * 0.001);
+      // debugPrint("x:$x,y:$y");
+      if(y > 210) {
+        y  = 210;
+      }
+      if(y < 150) {
+        y  = 150;
+      }
       points.add(Offset(x / 1, y));
     }
 
     path.addPolygon(points, false);
     canvas.drawPath(path, paint);
   }
+
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) {

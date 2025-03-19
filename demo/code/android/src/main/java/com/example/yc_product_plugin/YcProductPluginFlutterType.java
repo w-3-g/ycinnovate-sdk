@@ -103,6 +103,10 @@ public class YcProductPluginFlutterType {
 
         /// 实时HRV数据
         static final String deviceRealECGAlgorithmHRV = "deviceRealECGAlgorithmHRV";
+
+        static final String deviceEndECG = "deviceEndECG";
+
+        static final String appECGPPGStatus = "appECGPPGStatus";
     }
 
     /// 蓝牙状态

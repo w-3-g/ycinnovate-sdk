@@ -164,7 +164,28 @@ public class YcProductPluginECG {
                     });
                 }
 
-            }
+                else if (i == Constants.DATATYPE.AppECGPPGStatus&& hashMap != null) {
+                    Log.d("AppECGPPGStatus",hashMap.toString());
+                    int EcgStatus = (int) hashMap.get("EcgStatus");
+                    int PPGStatus = (int) hashMap.get("PPGStatus");
+
+                    HashMap hashMap1 = new HashMap();
+                    hashMap1.put("EcgStatus", EcgStatus);
+                    hashMap1.put("PPGStatus", PPGStatus);
+
+
+                    HashMap appECGPPGStatusMap = new HashMap();
+                    appECGPPGStatusMap.put(YcProductPluginFlutterType.NativeEventType.appECGPPGStatus, hashMap1);
+                    handler.post(new Runnable() {
+                        @Override
+                        public void run() {
+
+                            eventSink.success(appECGPPGStatusMap);
+                        }
+                    });
+
+                }
+                }
         });
     }
 
@@ -206,7 +227,8 @@ public class YcProductPluginECG {
 
                 if (aiDataBean != null) {
 
-                    short heart = aiDataBean.heart;//心率
+                   int heart = AITools.getInstance().getHeart();
+                //    short heart = aiDataBean.heart;//心率
                     // 诊断类型  1正常  4 ,5 ,9异常
                     int qrstype = aiDataBean.qrstype;//类型 1正常心拍 5室早心拍 9房早心拍  14噪声
                     // 是否房颤

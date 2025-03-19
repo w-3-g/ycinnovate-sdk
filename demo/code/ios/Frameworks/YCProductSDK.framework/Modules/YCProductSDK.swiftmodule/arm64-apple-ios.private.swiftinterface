@@ -1,6 +1,7 @@
 // swift-interface-format-version: 1.0
-// swift-compiler-version: Apple Swift version 5.10 (swiftlang-5.10.0.13 clang-1500.3.9.4)
+// swift-compiler-version: Apple Swift version 6.0.3 effective-5.10 (swiftlang-6.0.3.1.10 clang-1600.0.30.1)
 // swift-module-flags: -target arm64-apple-ios9.0 -enable-objc-interop -enable-library-evolution -swift-version 5 -enforce-exclusivity=checked -O -enable-bare-slash-regex -module-name YCProductSDK
+// swift-module-flags-ignorable: -no-verify-emitted-module-interface
 import CoreBluetooth
 import Foundation
 import JLDialUnit
@@ -3031,6 +3032,7 @@ extension YCProductSDK.YCProduct {
     get
   }
   public init?(rawValue: Swift.UInt8)
+  @available(*, deprecated, message: "use YCDeviceScreenTimeInterval instand of it")
   public typealias RawValue = Swift.UInt8
   public var rawValue: Swift.UInt8 {
     get
